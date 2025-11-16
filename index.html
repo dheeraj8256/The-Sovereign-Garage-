@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sovereign Garage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #1a202c; /* --- CHANGED from light gray --- */
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            color: #f3f4f6; /* --- CHANGED to light text --- */
+        }
+        
+        .car-image-container {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            /* --- CHANGED to glossy black theme --- */
+            background: linear-gradient(to top, rgba(30,30,30,0.85), rgba(60,60,60,0.85));
+            backdrop-filter: blur(8px);
+            color: #f3f4f6; /* Light text */
+            border: 1px solid rgba(255, 255, 255, 0.2); /* Subtle light border */
+        }
+        
+        .car-image-container:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2); /* --- CHANGED shadow color --- */
+        }
+
+        /* Removed the style for .car-image-container img as we are using <img> tags now */
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .header-h1 {
+            animation: fadeInUp 0.8s ease-out forwards;
+            transition: color 0.3s ease-in-out, transform 0.3s ease-in-out;
+            color: #ffffff; /* --- CHANGED to white --- */
+            font-family: 'Playfair Display', serif;
+            font-weight: 800; /* Use 800 to match 'font-extrabold' */
+        }
+
+        .header-h1:hover {
+            color: #93c5fd; /* --- CHANGED to light blue --- */
+            transform: scale(1.02);
+        }
+
+        .header-p {
+            animation: fadeInUp 0.8s ease-out 0.2s forwards;
+            opacity: 0;
+            transition: color 0.3s ease-in-out, transform 0.3s ease-in-out;
+            color: #e5e7eb; /* --- CHANGED to light gray --- */
+        }
+
+        .header-p:hover {
+            color: #ffffff; /* --- CHANGED to white --- */
+            transform: scale(1.01);
+        }
+
+        /* NEW: Style for the header's label */
+        header .mt-6 label {
+            color: #e5e7eb; /* Light gray for the label */
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* NEW: Ensure dropdown is on top */
+        header .mt-6 div {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* NEW HEADER STYLES */
+        header {
+            position: relative;
+            /* --- REMOVED background-image --- */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding-top: 4rem; /* 64px */
+            padding-bottom: 4rem; /* 64px */
+            border-radius: 0.75rem; /* rounded-xl */
+            overflow: hidden; /* To contain the pseudo-element and rounded corners */
+            z-index: 1; /* For stacking context */
+        }
+
+        /* Overlay for text readability (REMOVED) */
+        /*
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5); 
+            z-index: -1; 
+        }
+        */
+
+        /* NEW: Video Background Styles */
+        #header-video {
+            position: fixed; /* CHANGED: Fullscreen fixed background */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Fill the container */
+            z-index: -2; /* Behind the overlay */
+        }
+
+        /* NEW: Mute Button Style */
+        #mute-btn {
+            position: absolute;
+            top: 1.5rem; /* 24px */
+            right: 1.5rem; /* 24px */
+            z-index: 10;
+            background-color: transparent; /* --- CHANGED --- */
+            /* backdrop-filter: blur(4px); */ /* --- REMOVED --- */
+            border: none; /* --- CHANGED --- */
+            color: white;
+            padding: 0.5rem 1rem; /* 8px 16px */
+            border-radius: 0.5rem; /* rounded-lg */
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        #mute-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1); /* --- CHANGED --- */
+        }
+
+        /* --- NEW: Login Button Style --- */
+        #login-btn {
+            position: absolute;
+            top: 1.5rem; /* 24px */
+            left: 1.5rem; /* 24px */
+            z-index: 10;
+            background-color: transparent; /* --- CHANGED --- */
+            /* backdrop-filter: blur(4px); */ /* --- REMOVED --- */
+            border: none; /* --- CHANGED --- */
+            color: white;
+            padding: 0.5rem 1rem; /* 8px 16px */
+            border-radius: 0.5rem; /* rounded-lg */
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 600; /* Make text slightly bold */
+        }
+
+        #login-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1); /* --- CHANGED --- */
+        }
+
+        .car-detail-section {
+            display: none;
+            /* --- CHANGED to glossy black theme --- */
+            background: linear-gradient(to top, rgba(30,30,30,0.98), rgba(60,60,60,0.98));
+            backdrop-filter: blur(10px);
+            color: #f3f4f6; /* Light text */
+            padding: 2.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .car-detail-section.active {
+            display: block;
+        }
+
+        /* --- NEW Card Text Styles --- */
+        .car-card-h2 {
+             color: #ffffff;
+        }
+        .car-card-p {
+            color: #d1d5db; /* Light gray for subtext */
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 2rem;
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: background-color 0.3s ease-in-out;
+            cursor: pointer;
+            border: none;
+        }
+
+        .back-button:hover {
+            background-color: #2563eb;
+        }
+
+        .car-grid-item {
+            display: block;
+        }
+
+        /* --- Removed styles for the first card to make theme consistent --- */
+        
+        /* --- Styles for new AI features --- */
+        .ai-pilot-btn {
+            display: inline-block;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .ai-pilot-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .ai-pilot-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background: #9ca3af;
+        }
+
+        .ai-response-container {
+            display: none; /* Hidden by default */
+            text-align: left;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            /* --- CHANGED to dark theme --- */
+            background: #374151;
+            border-radius: 0.5rem;
+            border: 1px solid #4b5563;
+            color: #f3f4f6;
+            line-height: 1.6;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .loader {
+            font-style: italic;
+            color: #9ca3af; /* --- CHANGED to light gray --- */
+        }
+        
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- NEW: Fullscreen Video Background -->
+    <video id="header-video" autoplay muted loop playsinline src="https://cdn.pixabay.com/video/2021/09/13/88481-606110665_large.mp4"></video>
+    
+    <!-- NEW: Background Audio -->
+    <!-- Note: Using a lofi track as the provided link was a webpage, not an MP3 file. -->
+    <audio id="background-music" loop src="https://cdn.pixabay.com/download/audio/2024/04/22/audio_1f6e91f3c3.mp3?filename=melodic-techno-melody-v2-248886.mp3"></audio>
+
+    <div id="main-collection" class="w-full max-w-6xl">
+        <header class="w-full mb-10 text-center">
+            <!-- REMOVED Video from here -->
+            
+            <!-- --- NEW: Login Button --- -->
+            <button id="login-btn">Login / Sign Up</button>
+
+            <!-- NEW: Mute Button -->
+            <button id="mute-btn">Play Music</button>
+            
+            <h1 class="text-5xl font-extrabold mb-4 header-h1">The Sovereign Garage</h1>
+            <p class="text-lg header-p">Explore premium, sports, and compact cars with stunning specs</p>
+
+            <div class="mt-6 flex flex-col gap-4">
+                <div>
+                    <label for="categories" class="block text-lg font-semibold text-gray-700 mb-2">Select Category:</label> <!-- text-gray-700 is overridden by new CSS -->
+                    <!-- --- CHANGED to dark theme dropdown --- -->
+                    <select id="categories" class="w-full max-w-xs bg-gray-800 text-white py-2 px-4 rounded-lg border border-gray-600 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="all">All Cars</option>
+                        <option value="compact">Compact Cars</option>
+                        <option value="sports">Sports Cars</option>
+                        <option value="premium">Premium Cars</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <main id="car-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- PREMIUM CARS -->
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://static0.carbuzzimages.com/wordpress/wp-content/uploads/2025/04/maextro-s800-exterior-3.jpg?w=1600&h=900&fit=crop" alt="Luxury Hover-Sedan" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Luxury Hover-Sedan</h2>
+                    <p class="text-sm car-card-p">₹3,50,00,000 | Zero-gravity comfort</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="luxury-sedan-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://s3-media0.fl.yelpcdn.com/bphoto/_0i5vQH0rXOWqz0qvQ_c3Q/l.jpg" alt="Interstellar Family Shuttle" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Interstellar Family Shuttle</h2>
+                    <p class="text-sm car-card-p">₹2,50,00,000 | 6-8 seater</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="family-suv-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://images.overdrive.in/wp-content/uploads/2021/06/2021-Tesla-Model-S-Plaid-4.jpg">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Tesla Model S Plaid</h2>
+                    <p class="text-sm car-card-p">₹1,20,00,000 | 0-100 in 1.99s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="tesla-s-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/8/8b/Ferrari_F8_Tributo_Genf_2019_1Y7A5665.jpg" alt="Ferrari F8 Tributo" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Ferrari F8 Tributo</h2>
+                    <p class="text-sm car-card-p">₹4,50,00,000 | Twin-turbo V12</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="ferrari-f8-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://i.cdn.newsbytesapp.com/images/l7020230307104518.jpeg" alt="Rolls Royce Phantom" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Rolls Royce Phantom</h2>
+                    <p class="text-sm car-card-p">₹11,00,00,000 | Ultimate luxury</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="rolls-royce-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://media.wired.com/photos/6423826d7f6ce88e606d7b55/4:3/w_1838,h_1378,c_limit/Lamborghini-Revuelto-Featured-Gear.jpg" alt="Lamborghini Revuelto" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Lamborghini Revuelto</h2>
+                    <p class="text-sm car-card-p">₹6,00,00,000 | Hybrid V12</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="lambo-revuelto-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://www.scad.edu/sites/default/files/Academics/Industrial%20design/SAV-2024Fall-IDUS-Car-Promo-AS-1321.jpg" alt="Aether-Powered EV" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Aether-Powered EV</h2>
+                    <p class="text-sm car-card-p">₹1,80,00,000 | Infinite range</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="electric-vehicle-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://media.autoexpress.co.uk/image/private/s--X-WVjvBW--/f_auto,t_content-image-full-desktop@1/v1753791822/autoexpress/2025/07/BMW%20i7-15.jpg" alt="BMW i7" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="https://www.bmw-m.com/content/dam/bmw/marketBMW_M/www_bmw-m_com/all-models/m-performance-automobile/i7-m70-xdrive/bmw-i7-m70-individual-ai-01.png">BMW i7 M70xDrive</h2>
+                    <p class="text-sm car-card-p">₹2,50,00,000 | Luxury EV</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="bmw-i7-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://i.pinimg.com/736x/3f/df/c7/3fdfc7cbb3a72c700140635b7b853f4e.jpg" alt="Bugatti Bolide" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Bugatti Bolide</h2>
+                    <p class="text-sm car-card-p">₹25,00,00,000 | 0-100 in 2.17s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="bugatti-bolide-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="premium">
+                <img src="https://cdn.motor1.com/images/mgl/P30BKG/s1/mercedes-amg-one-for-sale.jpg" alt="Mercedes-AMG ONE" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Mercedes-AMG ONE</h2>
+                    <p class="text-sm car-card-p">₹15,00,00,000 | F1 hybrid</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="mercedes-one-details">View Details</button>
+                </div>
+            </div>
+
+            <!-- SPORTS CARS -->
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://d15-a.sdn.cz/d_15/c_img_E_K/CPyG3A.jpeg?fl=cro,0,1,1275,717%7Cres,1200,,1%7Cjpg,80,,1" alt="Porsche 911 Turbo S" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Porsche 911 Turbo S</h2>
+                    <p class="text-sm car-card-p">₹2,10,00,000 | 0-100 in 2.7s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="porsche-911-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://media.gq-magazine.co.uk/photos/5d139aa2a624c46473452808/16:9/w_2560%2Cc_limit/Cars-hp-GQ-31Aug17_b.jpg" alt="McLaren 720S" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">McLaren 720S</h2>
+                    <p class="text-sm car-card-p">₹3,80,00,000 | 0-100 in 2.8s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="mclaren-720s-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://english.cdn.zeenews.com/sites/default/files/2023/08/24/1268665-nissan-gtr-nismo-gt3.jpg?im=Resize=(1200,900)" alt="Nissan GT-R Nismo" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Nissan GT-R Nismo</h2>
+                    <p class="text-sm car-card-p">₹2,15,00,000 | 0-100 in 2.5s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="gtr-nismo-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://imgd.aeplcdn.com/1200x900/cw/ec/41221/Chevrolet-Corvette-Exterior-163527.jpg?wm=0" alt="Corvette C8" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Corvette C8 Stingray</h2>
+                    <p class="text-sm car-card-p">₹1,35,00,000 | 0-100 in 2.8s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="corvette-c8-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://di-uploads-pod31.dealerinspire.com/astonmartinpalmbeach/uploads/2023/03/2024-Aston-Martin-DBS-770-Ultimate-parked-in-shadows.png" alt="Aston Martin DBS" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Aston Martin DBS</h2>
+                    <p class="text-sm car-card-p">₹3,85,00,000 | 0-100 in 3.4s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="aston-dbs-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://cdn.motor1.com/images/mgl/NwV82/s1/2018-dodge-challenger-srt-demon.webp" alt="Dodge Challenger SRT Demon" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Dodge Challenger SRT Demon</h2>
+                    <p class="text-sm car-card-p">₹85,00,000 | 0-100 in 2.3s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="dodge-demon-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://www.carscoops.com/wp-content/uploads/2019/01/41bd9015-g-power-bmw-m850i--1024x555.jpg" alt="BMW M850i" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">BMW M850i xDrive</h2>
+                    <p class="text-sm car-card-p">₹1,95,00,000 | 0-100 in 3.6s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="bmw-m850-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="sports">
+                <img src="https://i.cdn.newsbytesapp.com/images/l200_7611631096149.jpg" alt="Lotus Emira" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Lotus Emira</h2>
+                    <p class="text-sm car-card-p">₹1,10,00,000 | 0-100 in 4.3s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="lotus-emira-details">View Details</button>
+                </div>
+            </div>
+
+            <!-- COMPACT CARS -->
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://media.wired.com/photos/59266ccf8d4ebc5ab806a37f/master/pass/Pop.Up_2x1.jpg" alt="Urban Astro-Pod" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Urban Astro-Pod</h2>
+                    <p class="text-sm car-card-p">₹45,00,000 | City commute</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="compact-car-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://www.hyundai.com/content/dam/hyundai/in/en/data/find-a-car/i20-n-line/Highlights/pc/i20nlinecarlogochange1.jpg">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Hyundai i20 N</h2>
+                    <p class="text-sm car-card-p">₹12,00,000 | Compact sport</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="hyundai-i20n-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://media.istockphoto.com/id/2206867775/photo/blue-mini-cooper-in-autumn-forest-at-sunset.jpg?s=612x612&w=0&k=20&c=P75X6ggpD8vS_djlkbtPSKXxkEa7MYKr5NsfgycjvQE=" alt="MINI Cooper S" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">MINI Cooper S</h2>
+                    <p class="text-sm car-card-p">₹27,00,000 | Agile</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="mini-cooper-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://assets.volkswagen.com/is/image/volkswagenag/golf-gti-model-page-banner?Zml0PWNyb3AsMSZmbXQ9cG5nJndpZD04MDAmYWxpZ249MC4wMCwwLjAwJmJmYz1vZmYmYzRiMA==" alt="VW Golf GTI" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Volkswagen Golf GTI</h2>
+                    <p class="text-sm car-card-p">₹35,00,000 | Icon</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="vw-golf-gti-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://imgd.aeplcdn.com/1280x720/cw/ec/23577/Exterior-73525.jpg?wm=0" alt="Renault Clio RS" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Renault Clio RS</h2>
+                    <p class="text-sm car-card-p">₹18,50,000 | Dynamic</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="renault-clio-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://www.vdm.ford.com/content/dam/brand_ford/en_us/brand/cars/fiesta/2018/models/fiesta-st/billboard/3-2/18FIE_ST_Billboard_2160.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg" alt="Ford Fiesta ST" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Ford Fiesta ST</h2>
+                    <p class="text-sm car-card-p">₹14,00,000 | Sporty</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="ford-fiesta-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://www.thecarexpert.co.uk/wp-content/uploads/2021/10/Tesla-Model-3-2024-2133x1200-cropped.jpg" alt="Tesla Model 3" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Tesla Model 3 Performance</h2>
+                    <p class="text-sm car-card-p">₹60,00,000 | 0-100 in 3.2s</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="tesla-m3-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://cdn-fastly.autoguide.com/media/2023/06/26/12790966/2018-audi-s3-vs-bmw-m240i-comparison.jpg?size=720x845&nocrop=1" alt="Audi S3" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Audi S3 Sportback</h2>
+                    <p class="text-sm car-card-p">₹52,00,000 | Turbo</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="audi-s3-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://www.netcarshow.com/Honda-Civic_Si_Concept-2016-ig.jpg" alt="Honda Civic Si" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Honda Civic Si</h2>
+                    <p class="text-sm car-card-p">₹28,00,000 | Reliable</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="honda-civic-details">View Details</button>
+                </div>
+            </div>
+
+            <div class="rounded-xl shadow-lg overflow-hidden car-image-container car-grid-item" data-category="compact">
+                <img src="https://www.carsession.com/wp-content/uploads/2012/10/Mazda3-MPS-modified-by-MR-Car-Design-1024x580.jpg" alt="Mazda3 MPS" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold mb-2 car-card-h2">Mazda3 MPS</h2>
+                    <p class="text-sm car-card-p">₹32,00,000 | Spirited</p>
+                    <button class="view-details-btn block mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300" data-car-id="mazda3-mps-details">View Details</button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="w-full mt-10 text-center text-sm">
+            <p class="text-gray-400">&copy; 2025 Dheeraj's Sci-Fi Car Collection. All rights reserved.</p> <!-- --- CHANGED text color --- -->
+        </footer>
+    </div>
+
+    <!-- Car Detail Sections -->
+    <div id="luxury-sedan-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Luxury Hover-Sedan</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://static0.carbuzzimages.com/wordpress/wp-content/uploads/2025/04/maextro-s800-exterior-3.jpg?w=1600&h=900&fit=crop" alt="Luxury Hover-Sedan" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">The Luxury Hover-Sedan redefines interstellar travel with its advanced anti-gravity propulsion system and opulent interior.</p> <!-- --- CHANGED text color --- -->
+        <h2 class="text-2xl font-semibold text-gray-100 mb-4">Key Features:</h2> <!-- --- CHANGED text color --- -->
+        <ul class="list-disc list-inside text-gray-300 text-left mx-auto max-w-md"><li>Propulsion: Anti-Gravity Coils</li><li>Range: Unlimited</li><li>Seating: 4</li><li>Top Speed: Warp 7</li></ul> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Luxury Hover-Sedan" data-car-specs="Propulsion: Anti-Gravity Coils, Range: Unlimited, Seating: 4, Top Speed: Warp 7" data-car-type="sci-fi">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <!-- More detail sections (abbreviated for brevity) -->
+    <div id="family-suv-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Interstellar Family Shuttle</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://s3-media0.fl.yelpcdn.com/bphoto/_0i5vQH0rXOWqz0qvQ_c3Q/l.jpg" alt="Interstellar Family Shuttle" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">The Interstellar Family Shuttle offers unparalleled space and safety for your entire crew.</p> <!-- --- CHANGED text color --- -->
+        <h2 class="text-2xl font-semibold text-gray-100 mb-4">Key Features:</h2> <!-- --- CHANGED text color --- -->
+        <ul class="list-disc list-inside text-gray-300 text-left mx-auto max-w-md"><li>Seating: 6-8</li><li>Power Source: Fusion Reactor</li><li>Cargo: Expansive</li><li>Safety: Advanced</li></ul> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Interstellar Family Shuttle" data-car-specs="Seating: 6-8, Power Source: Fusion Reactor, Cargo: Expansive, Safety: Advanced" data-car-type="sci-fi">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <div id="sport-car-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Sport Car Details</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://placehold.co/800x600/ff6b6b/ffffff?text=Sport+Car" alt="Sport Car" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Experience ultimate performance and speed.</p> <!-- --- CHANGED text color --- -->
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <div id="compact-car-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Compact Car Details</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://media.wired.com/photos/59266ccf8d4ebc5ab806a37f/master/pass/Pop.Up_2x1.jpg" alt="Urban Astro-Pod" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Perfect for city commuting and urban adventures.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Urban Astro-Pod" data-car-specs="City commute, compact, agile" data-car-type="sci-fi">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <!-- Additional detail sections for remaining cars -->
+    <div id="tesla-s-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Tesla Model S Plaid</h1> <!-- --- CHANGED text color --- -->
+        <img src="data:image/jpeg;base64,[...]" alt="Tesla Model S Plaid" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Incredible performance with 0-100 in 1.99 seconds.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Tesla Model S Plaid" data-car-specs="0-100 in 1.99s, electric" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <div id="ferrari-f8-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Ferrari F8 Tributo</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://upload.wikimedia.org/wikipedia/commons/8/8b/Ferrari_F8_Tributo_Genf_2019_1Y7A5665.jpg" alt="Ferrari F8 Tributo" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Twin-turbo V12 engine with 340 km/h top speed.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Ferrari F8 Tributo" data-car-specs="Twin-turbo V12, 340 km/h top speed" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <div id="rolls-royce-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Rolls Royce Phantom</h1> <!-- --- CHANGED text color --- -->
+        <img src="httpsi.cdn.newsbytesapp.com/images/l7020230307104518.jpeg" alt="Rolls Royce Phantom" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Ultimate luxury experience.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Rolls Royce Phantom" data-car-specs="Ultimate luxury" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="lambo-revuelto-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Lamborghini Revuelto</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://media.wired.com/photos/6423826d7f6ce88e606d7b55/4:3/w_1838,h_1378,c_limit/Lamborghini-Revuelto-Featured-Gear.jpg" alt="Lamborghini Revuelto" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Hybrid V12 supercar.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Lamborghini Revuelto" data-car-specs="Hybrid V12 supercar" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="electric-vehicle-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Aether-Powered EV</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://www.scad.edu/sites/default/files/Academics/Industrial%20design/SAV-2024Fall-IDUS-Car-Promo-AS-1321.jpg" alt="Aether-Powered EV" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Infinite range with zero emissions.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Aether-Powered EV" data-car-specs="Infinite range, zero emissions" data-car-type="sci-fi">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="bmw-i7-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">BMW i7 M70xDrive</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://media.autoexpress.co.uk/image/private/s--X-WVjvBW--/f_auto,t_content-image-full-desktop@1/v1753791822/autoexpress/2025/07/BMW%20i7-15.jpg" alt="BMW i7" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Luxury electric vehicle.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="BMW i7 M70xDrive" data-car-specs="Luxury EV" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="bugatti-bolide-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Bugatti Bolide</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://i.pinimg.com/736x/3f/df/c7/3fdfc7cbb3a72c700140635b7b853f4e.jpg" alt="Bugatti Bolide" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Fastest production car.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Bugatti Bolide" data-car-specs="0-100 in 2.17s, fastest production car" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="mercedes-one-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Mercedes-AMG ONE</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://cdn.motor1.com/images/mgl/P30BKG/s1/mercedes-amg-one-for-sale.jpg" alt="Mercedes-AMG ONE" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">F1 hybrid hypercar.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Mercedes-AMG ONE" data-car-specs="F1 hybrid hypercar" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="porsche-911-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Porsche 911 Turbo S</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://d15-a.sdn.cz/d_15/c_img_E_K/CPyG3A.jpeg?fl=cro,0,1,1275,717%7Cres,1200,,1%7Cjpg,80,,1" alt="Porsche 911 Turbo S" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">German engineering excellence.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Porsche 911 Turbo S" data-car-specs="0-100 in 2.7s, German engineering" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="mclaren-720s-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">McLaren 720S</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://media.gq-magazine.co.uk/photos/5d139aa2a624c46473452808/16:9/w_2560%2Cc_limit/Cars-hp-GQ-31Aug17_b.jpg" alt="McLaren 720S" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">British supercar excellence.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="McLaren 720S" data-car-specs="0-100 in 2.8s, British supercar" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="gtr-nismo-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Nissan GT-R Nismo</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://english.cdn.zeenews.com/sites/default/files/2023/08/24/1268665-nissan-gtr-nismo-gt3.jpg?im=Resize=(1200,900)" alt="Nissan GT-R Nismo" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Japanese performance legend.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Nissan GT-R Nismo" data-car-specs="0-100 in 2.5s, Japanese performance legend" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="corvette-c8-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Corvette C8 Stingray</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://imgd.aeplcdn.com/1200x900/cw/ec/41221/Chevrolet-Corvette-Exterior-163527.jpg?wm=0" alt="Corvette C8" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">American sports car icon.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Corvette C8 Stingray" data-car-specs="0-100 in 2.8s, American icon" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="aston-dbs-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Aston Martin DBS</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://di-uploads-pod31.dealerinspire.com/astonmartinpalmbeach/uploads/2023/03/2024-Aston-Martin-DBS-770-Ultimate-parked-in-shadows.png" alt="Aston Martin DBS" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">British luxury and performance.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Aston Martin DBS" data-car-specs="0-100 in 3.4s, British luxury" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="dodge-demon-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Dodge Challenger SRT Demon</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://cdn.motor1.com/images/mgl/NwV82/s1/2018-dodge-challenger-srt-demon.webp" alt="Dodge Challenger SRT Demon" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Muscle car legend.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Dodge Challenger SRT Demon" data-car-specs="0-100 in 2.3s, muscle car legend" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="bmw-m850-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">BMW M850i xDrive</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://www.carscoops.com/wp-content/uploads/2019/01/41bd9015-g-power-bmw-m850i--1024x555.jpg" alt="BMW M850i" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Gran coupe performance.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="BMW M850i xDrive" data-car-specs="0-100 in 3.6s, Gran coupe" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="lotus-emira-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Lotus Emira</h1> <!-- --- CHANGED text color --- -->
+        <img src="httpshttps://i.cdn.newsbytesapp.com/images/l200_7611631096149.jpg" alt="Lotus Emira" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Lightweight sports car.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Lotus Emira" data-car-specs="0-100 in 4.3s, lightweight sports car" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="hyundai-i20n-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Hyundai i20 N</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://www.hyundai.com/content/dam/hyundai/in/en/data/find-a-car/i20-n-line/Highlights/pc/i20nlinecarlogochange1.jpg" alt="Hyundai i20 N" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Hot hatch performance.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Hyundai i20 N" data-car-specs="Compact sport, hot hatch" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="mini-cooper-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">MINI Cooper S</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://media.istockphoto.com/id/2206867775/photo/blue-mini-cooper-in-autumn-forest-at-sunset.jpg?s=612x612&w=0&k=20&c=P75X6ggpD8vS_djlkbtPSKXxkEa7MYKr5NsfgycjvQE=" alt="MINI Cooper S" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Iconic British compact.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="MINI Cooper S" data-car-specs="Agile, iconic British compact" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="vw-golf-gti-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">VW Golf GTI</h1> <!-- --- CHANGED text color --- -->
+        <img src="httpshttps://assets.volkswagen.com/is/image/volkswagenag/golf-gti-model-page-banner?Zml0PWNyb3AsMSZmbXQ9cG5nJndpZD04MDAmYWxpZ249MC4wMCwwLjAwJmJmYz1vZmYmYzRiMA==" alt="VW Golf GTI" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Hot hatch legend.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Volkswagen Golf GTI" data-car-specs="Icon, hot hatch legend" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="renault-clio-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Renault Clio RS</h1> <!-- --- CHANGED text color --- -->
+        <img src="httpshttps://imgd.aeplcdn.com/1280x720/cw/ec/23577/Exterior-73525.jpg?wm=0" alt="Renault Clio RS" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">French hot hatch.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Renault Clio RS" data-car-specs="Dynamic, French hot hatch" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="ford-fiesta-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Ford Fiesta ST</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://www.vdm.ford.com/content/dam/brand_ford/en_us/brand/cars/fiesta/2018/models/fiesta-st/billboard/3-2/18FIE_ST_Billboard_2160.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg" alt="Ford Fiesta ST" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Compact performance.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Ford Fiesta ST" data-car-specs="Sporty, compact performance" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="tesla-m3-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Tesla Model 3 Performance</h1> <!-- --- CHANGED text color --- -->
+        <img src="httpshttps://www.thecarexpert.co.uk/wp-content/uploads/2021/10/Tesla-Model-3-2024-2133x1200-cropped.jpg" alt="Tesla Model 3" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Electric performance sedan.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Tesla Model 3 Performance" data-car-specs="0-100 in 3.2s, electric performance sedan" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="audi-s3-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Audi S3 Sportback</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://cdn-fastly.autoguide.com/media/2023/06/26/12790966/2018-audi-s3-vs-bmw-m240i-comparison.jpg?size=720x845&nocrop=1" alt="Audi S3" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">German compact performance.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Audi S3 Sportback" data-car-specs="Turbo, German compact performance" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="honda-civic-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Honda Civic Si</h1> <!-- --- CHANGED text color --- -->
+        <img src="httpsshttps://www.netcarshow.com/Honda-Civic_Si_Concept-2016-ig.jpg" alt="Honda Civic Si" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Reliable compact performance.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Honda Civic Si" data-car-specs="Reliable, compact performance" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="mazda3-mps-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Mazda3 MPS</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://www.carsession.com/wp-content/uploads/2012/10/Mazda3-MPS-modified-by-MR-Car-Design-1024x580.jpg" alt="Mazda3 MPS" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">Fun and spirited compact.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Mazda3 MPS" data-car-specs="Spirited, fun compact" data-car-type="real">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+    <div id="off-road-truck-details" class="car-detail-section">
+        <h1 class="text-4xl font-extrabold text-white mb-6">Lunar Terrain Rover</h1> <!-- --- CHANGED text color --- -->
+        <img src="https://placehold.co/800x600/558618/ffffff?text=Lunar+Terrain+Rover" alt="Lunar Terrain Rover" class="w-full h-72 object-cover rounded-md mb-6">
+        <p class="text-gray-200 mb-6 text-lg">All-terrain adventure vehicle.</p> <!-- --- CHANGED text color --- -->
+        <button class="ai-pilot-btn" data-car-name="Lunar Terrain Rover" data-car-specs="All-terrain adventure vehicle" data-car-type="sci-fi">✨ Ask AI Co-Pilot</button>
+        <div class="ai-response-container"></div>
+        <button class="back-button" onclick="goBack()">Back to Collection</button>
+    </div>
+
+    <script>
+        function goBack() {
+            document.querySelectorAll('.car-detail-section').forEach(section => section.classList.remove('active'));
+            document.getElementById('main-collection').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainCollection = document.getElementById('main-collection');
+            const detailSections = document.querySelectorAll('.car-detail-section');
+            const viewDetailsButtons = document.querySelectorAll('.view-details-btn');
+            const categoryDropdown = document.getElementById('categories');
+            const carCards = document.querySelectorAll('.car-grid-item');
+
+            viewDetailsButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const carId = button.dataset.carId;
+                    mainCollection.style.display = 'none';
+                    detailSections.forEach(section => section.classList.remove('active'));
+                    const targetSection = document.getElementById(carId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                        window.scrollTo(0, 0);
+                    }
+                });
+            });
+
+            categoryDropdown.addEventListener('change', (event) => {
+                const selectedCategory = event.target.value;
+                carCards.forEach(card => {
+                    const carCategory = card.getAttribute('data-category');
+                    if (selectedCategory === 'all' || carCategory === selectedCategory) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // --- NEW Audio Control Logic ---
+            const music = document.getElementById('background-music');
+            const muteBtn = document.getElementById('mute-btn');
+            
+            // Set initial state. Browsers block autoplay, so we default to 'Play Music'
+            muteBtn.textContent = 'Play Music';
+            
+            muteBtn.addEventListener('click', () => {
+                if (music.paused) {
+                    music.play();
+                    muteBtn.textContent = 'Mute';
+                } else {
+                    music.pause();
+                    muteBtn.textContent = 'Play Music';
+                }
+            });
+
+            mainCollection.style.display = 'block';
+            
+            // --- New Gemini API Feature Logic ---
+            
+            const aiButtons = document.querySelectorAll('.ai-pilot-btn');
+            
+            aiButtons.forEach(button => {
+                button.addEventListener('click', async () => {
+                    const carName = button.dataset.carName;
+                    const carSpecs = button.dataset.carSpecs;
+                    const carType = button.dataset.carType;
+                    const responseContainer = button.nextElementSibling;
+                    const currentButton = button;
+
+                    // Show loader and disable button
+                    responseContainer.style.display = 'block';
+                    responseContainer.innerHTML = '<p class="loader">AI Co-Pilot is thinking...</p>';
+                    currentButton.disabled = true;
+                    currentButton.style.opacity = '0.7';
+
+                    try {
+                        const description = await fetchAiDescription(carName, carSpecs, carType);
+                        responseContainer.innerHTML = description.replace(/\n/g, '<br>');
+                    } catch (error) {
+                        console.error('Error fetching AI description:', error);
+                        responseContainer.innerHTML = '<p class="text-red-600">Sorry, the AI Co-Pilot is unavailable right now. Please try again later.</p>';
+                    } finally {
+                        // Re-enable button
+                        currentButton.disabled = false;
+                        currentButton.style.opacity = '1';
+                    }
+                });
+            });
+        });
+
+        /**
+         * Fetches AI description from Gemini API
+         */
+        async function fetchAiDescription(carName, carSpecs, carType) {
+            const apiKey = ""; // API key is handled by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            let systemPrompt = "";
+            let userQuery = "";
+
+            if (carType === 'sci-fi') {
+                systemPrompt = "You are a creative sci-fi author. You are writing a short, imaginative backstory or description for a futuristic vehicle for a gallery called 'The Sovereign Garage'.";
+                userQuery = `Write a short, exciting, one-paragraph description for the "${carName}". It's known for these features: ${carSpecs}. Make it sound high-tech and desirable.`;
+            } else {
+                systemPrompt = "You are an expert car reviewer for a premium magazine. You are writing a short, punchy review for a car at 'The Sovereign Garage'.";
+                userQuery = `Write a short, exciting, one-paragraph review of the "${carName}". Focus on its key features: ${carSpecs}. Make it sound powerful and luxurious.`;
+            }
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorBody = await response.text();
+                throw new Error(`API request failed with status ${response.status}: ${errorBody}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.candidates && result.candidates.length > 0 &&
+                result.candidates[0].content && result.candidates[0].content.parts &&
+                result.candidates[0].content.parts.length > 0) {
+                return result.candidates[0].content.parts[0].text;
+            } else {
+                // Handle cases where the response structure is unexpected
+                console.warn('Unexpected API response structure:', result);
+                if (result.promptFeedback && result.promptFeedback.blockReason) {
+                    return `The AI Co-Pilot couldn't respond. Reason: ${result.promptFeedback.blockReason}`;
+                }
+                return "The AI Co-Pilot provided an empty response.";
+            }
+        }
+
+        /**
+         * Helper function to delay execution.
+         */
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        /**
+         * Wrapper for fetch with exponential backoff.
+         */
+        async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 || response.status >= 500) {
+                        // Throttling or server error, wait and retry
+                        throw new Error(`API Error: Status ${response.status}`);
+                    }
+                    return response; // Success
+                } catch (error) {
+                    if (i === retries - 1) throw error; // Last retry failed
+                    await sleep(delay * Math.pow(2, i)); // Exponential backoff
+                }
+            }
+        }
+
+    </script>
+</body>
+</html>
